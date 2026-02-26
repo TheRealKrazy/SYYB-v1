@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TheRealKrazy | Shein Yin Yang Vault</title>
+    <style>
+        :root {
+            --common: #00ff88; --rare: #a020f0; --epic: #0077ff;
+            --legendary: #ffff00; --mythic: #ff0000; --god: #00ffff;
+            --secret: #ffffff; --og: #ff4500;
+        }
+        body {
+            background-color: #050505; color: white;
+            font-family: 'Segoe UI', sans-serif; margin: 0; overflow-x: hidden;
+        }
+
+        /* SIDEBAR & NAV */
+        .menu-btn {
+            position: fixed; top: 15px; left: 15px; z-index: 1001;
+            background: rgba(20,20,20,0.9); border: 1px solid #444;
+            color: white; padding: 12px 16px; border-radius: 8px; cursor: pointer;
+            font-size: 20px; backdrop-filter: blur(10px);
+        }
+        #side-menu {
+            position: fixed; top: 0; left: -300px; width: 280px; height: 100%;
+            background: #0a0a0a; border-right: 1px solid #333; z-index: 1000;
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); padding: 20px;
+            box-shadow: 10px 0 30px rgba(0,0,0,0.9); display: flex; flex-direction: column;
+        }
+        #side-menu.active { left: 0; }
+        .menu-title { color: #ff0000; margin-top: 60px; font-size: 24px; text-align: center; font-weight: 900; }
+        
+        .credits-btn {
+            width: 100%; text-align: left; background: #111; border: 1px solid #333;
+            color: white; padding: 15px; margin-top: 30px; cursor: pointer; font-weight: bold;
+            border-radius: 8px; display: flex; justify-content: space-between;
+        }
+        #credits-content {
+            display: none; padding: 15px; background: #070707; border: 1px solid #222;
+            border-top: 0; font-size: 13px; color: #ccc; line-height: 1.5;
+        }
+        .home-btn {
+            margin-top: 20px; padding: 15px; background: #ff0000; color: white;
+            border: none; border-radius: 8px; font-weight: bold; cursor: pointer; text-align: center;
+        }
+
+        /* INTRO PAGE */
+        #intro-page {
+            height: 100vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+            background: radial-gradient(circle, #1a0000 0%, #000 100%); padding: 20px;
+        }
+        .yin-yang { width: 160px; animation: rotate 6s linear infinite; }
+        @keyframes rotate { from {transform: rotate(0deg);} to {transform: rotate(360deg);} }
+        
+        .front-title { color: white; font-size: 28px; margin-top: 20px; font-weight: bold; }
+        .front-subtitle { color: #ff0000; font-size: 32px; font-weight: 900; }
+
+        .continue-btn {
+            margin-top: 40px; padding: 18px 50px; font-size: 18px;
+            background: transparent; color: white; border: 2px solid white;
+            cursor: pointer; transition: 0.4s; letter-spacing: 2px; text-transform: uppercase;
+        }
+        .continue-btn:hover { background: white; color: black; box-shadow: 0 0 20px white; }
+
+        /* MAIN CONTENT */
+        #main-content { display: none; padding: 80px 20px 40px 20px; max-width: 800px; margin: 0 auto; }
+        .search-box {
+            width: 100%; padding: 16px; margin-bottom: 20px; background: #111;
+            border: 1px solid #444; color: white; border-radius: 12px; font-size: 16px;
+            text-align: center; box-sizing: border-box;
+        }
+
+        .category-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        @media (min-width: 600px) { .category-grid { grid-template-columns: repeat(4, 1fr); } }
+        
+        .rot-card {
+            padding: 15px 5px; border-radius: 10px; border: 1px solid #333;
+            transition: 0.2s; cursor: pointer; text-align: center; font-weight: bold;
+            font-size: 11px; display: flex; align-items: center; justify-content: center; min-height: 60px;
+        }
+
+        .common { border-color: var(--common); color: var(--common); }
+        .rare { border-color: var(--rare); color: var(--rare); }
+        .epic { border-color: var(--epic); color: var(--epic); }
+        .legendary { border-color: var(--legendary); color: var(--legendary); }
+        .mythic { border-color: var(--mythic); color: var(--mythic); }
+        .god { border-color: var(--god); color: var(--god); }
+        .secret { border-color: var(--secret); color: var(--secret); }
+        .og { border-color: var(--og); color: var(--og); border-width: 2px; }
+
+        #list-container {
+            margin-top: 30px; background: #0a0a0a; padding: 20px; border-radius: 15px;
+            display: none; border: 1px solid #222;
+        }
+        .list-header { display: flex; flex-direction: column; gap: 15px; align-items: center; margin-bottom: 20px; }
+        .item-row { display: flex; justify-content: space-between; padding: 15px 10px; border-bottom: 1px solid #151515; align-items: center; }
+        .copy-btn { background: #eee; color: #000; border: none; padding: 8px 15px; cursor: pointer; border-radius: 5px; font-weight: bold; }
+        .copy-all-btn { background: #ff0000; color: white; border: none; padding: 15px; cursor: pointer; border-radius: 8px; font-weight: bold; width: 100%; }
+
+        footer { margin-top: 50px; padding: 20px; font-size: 11px; color: #444; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+
+    <div id="side-menu">
+        <h2 class="menu-title">KRAZY STUDIOS</h2>
+        <hr style="width:100%; border:0; border-top:1px solid #333;">
+        
+        <button class="credits-btn" onclick="toggleCredits()">CREDITS <span>▾</span></button>
+        <div id="credits-content">
+            <strong style="color:white">ishaan k amal</strong><br>
+            Creator, Co-Founder, Coder<br><br>
+            <strong style="color:white">Rishan PS</strong><br>
+            Co-Founder, Shein Yin Yang President
+        </div>
+
+        <button class="home-btn" onclick="goHome()">GO TO HOME</button>
+        <div style="margin-top:auto; font-size:10px; color:#222; text-align: center;">HWID: IKAbros@2016</div>
+    </div>
+
+    <div id="intro-page">
+        <img src="https://i.ibb.co/tpDQR2wD/311-3113943-yin-yang-pixel-art-hd-png-download-removebg-preview.png" class="yin-yang" alt="Logo">
+        <div class="front-title">Shein Yin Yang</div>
+        <div class="front-subtitle">Brainrots</div>
+        <button class="continue-btn" onclick="startApp()">CONTINUE</button>
+    </div>
+
+    <div id="main-content">
+        <input type="text" id="searchBar" class="search-box" placeholder="Search Names..." onkeyup="search()">
+
+        <div class="category-grid">
+            <div class="rot-card common" onclick="filterCat('common')">COMMON</div>
+            <div class="rot-card rare" onclick="filterCat('rare')">RARE</div>
+            <div class="rot-card epic" onclick="filterCat('epic')">EPIC</div>
+            <div class="rot-card legendary" onclick="filterCat('legendary')">LEGENDARY</div>
+            <div class="rot-card mythic" onclick="filterCat('mythic')">MYTHIC</div>
+            <div class="rot-card god" onclick="filterCat('god')">GOD</div>
+            <div class="rot-card secret" onclick="filterCat('secret')">SECRET</div>
+            <div class="rot-card og" onclick="filterCat('og')">OG</div>
+        </div>
+        <button class="rot-card" style="width:100%; border-color:white; margin-top:10px;" onclick="filterCat('all')">VIEW ALL BRAINROT</button>
+
+        <div id="list-container">
+            <div class="list-header">
+                <h3 id="cat-title" style="margin:0; color:#ff0000;">COLLECTION</h3>
+                <button class="copy-all-btn" onclick="copyAll()">Copy Current List</button>
+            </div>
+            <div id="results"></div>
+        </div>
+
+        <footer>© 2026 Krazy Studios. All Rights Reserved.</footer>
+    </div>
+
+    <script>
+        const rots = {
+            common: ["Noobini Pizzanini", "Lirili Larila", "Tim Cheesee", "Frurifrura", "Talpa Di Fero", "Svivina Borbardino", "Noobini Santanini", "Raccooni Jandelini", "Pipi Kiwi", "Tartaragno", "Pipi Corni"],
+            rare: ["Trippi Troppi", "Gangster Footera", "Bandito Bobritto", "Boneca Ambalabu", "Cacto Hipopotamo", "Ta Ta Ta Ta sahur", "Cupkake Koala", "Tric Tric Baraboom", "Frogo Elfo", "Pipi Avocado", "Pinealotto Fruttarino"],
+            epic: ["Cappuccino Assassino", "Bandito Axolito", "Brr Birr Patapim", "Avocadini Antilopini", "Trullimero Trulicina", "Bambini Crostini", "Malame Amarele", "Bananita Dolphinita", "Perochello Lemonchello", "Brri Brri Bicus Dicus Bombicus", "Avocadini Guffo", "Ti Ti Ti Ti Sahur", "Mangolini Parrocini", "Frogato Pirato", "Salamino Penguino", "Doi Doi Do", "Penguin Tree", "Wombo Rollo", "Penguino Cocosino", "Mummio Pappito"],
+            legendary: ["Burbaloni Loliloli", "Chimpanzini Babanini", "Kirilikalika Kirilikalato", "Ballerina Appuccina", "Chef Crabracadaba", "Lionel Cactuseli", "Glorbo Fruttodillo", "Quivioli Ameleonni", "Blueberrenni Octopusini", "Clickerino Clabo", "Caramello Filtrello", "Pipi Potato", "Strawberrlli Flamingelli", "Cocosino Mamá", "Pandaccini Bananini", "Quackula", "Pipi Watermelon", "Signore Carapece", "Sigma Boy", "Chocco Bunny", "Puffaball", "Sigma Girl", "Sealo Regalo", "Buho De Fuego"],
+            mythic: ["Frigo Camelo", "Orangutini Ananassini", "Rhino Toasterino", "Borbadiro Cocrodilo", "Brutto Gialutto", "Spioniro Golubiro", "Bombombini Gusini", "Zibra Zubra Zibralini", "Tigrillini Watermelini", "Avocadorila", "Cavallo Virtuoso", "Gorillo Subwoofero", "Gorillo Watermelondrillo", "Stoppo Luminino", "Tracoducotulu Delapeladustuz", "Tob Tobi Tobi", "Lerulerulerule", "Ganganzelli Trulala", "Te Te Te Te Sahur", "Rhino Helicóptero", "Magi Ribbiniti", "Jingle Jingle Sahur", "Los Noobinis", "Spongini Quackini", "Cachorito Melonito", "Carloo", "Elefanto Frigo", "Carrotini Brainini", "Centrucci Neclucci", "Toiletto Focaccino", "Jacko Spaventosa", "Bananito Bandito", "Tree Tree Tree Sahur", "Fizzy Soda"],
+            god: ["Cocofanto Elefanto", "Antonio", "Gattatino Nyanino", "Girafa Cesletre", "Chihuanini Taconini", "Metteo", "Tralalero Trulala", "Los Crocodilitos", "Tigroline Frutonni", "Odin Din Din Dun", "Alessio", "Money Money Man", "Tipi Topi Taco", "Tralalita Tralala", "Unclito Samito", "Tukanno Bananno", "Extinct Ballerina", "Vampira Cappuccina", "Expreso Signora", "Orcalero Orcala", "Trenozztruzzo Turbo 3000", "Bulbito bandito traktorito", "Urubini Flamenguini", "Jacko Jack Jack", "Trippi Troppi Troppa Trippa", "Capi Taco", "Los Chihuaninis", "Gattito Tacoto", "Las Capuchinas", "Ballerino Lololo", "Los Tungtungtungcitos", "Pakrahmatmamat", "Ballerina Peppermintina", "Piccione Macchina", "Brr Es Teh Patipum", "Pakrahmatmamatina", "Los Bombinitos", "Tractoro Dinosaurio", "Los Orcalitos", "Orcalita Orcala", "Cacasito Satalito", "Tartaruga Cisterna", "Corn Corn Corn Corn Sahur", "Squalana", "Snailenzo", "Mummy Ambalabu", "Aquanaut", "Dug Dug Dug", "Yeti Claus", "Ginger Globo", "Crabbo Limonetta", "Tootini Shrimpini", "Los Tipi Tacos", "Glanchiello Spiritel", "Frio Ninja", "Buho de Nuelo", "Piccionetta Macchina", "Boba Panda", "Mastodontico Telepiedone", "Bambu Bambu Sahur", "Los Gatitos", "Chrismasmamat", "Anpali Babel", "Cappuccino Clownino", "Bombadini Tortinii", "Brasilini Berimbini", "Belula Beluga", "Krupuk Pagi Pagi Pagi", "Skull Skull Skull", "Cocoa Assassino", "Tentacolo Tecnico", "Ginger Cisterna", "Pop Pop Sahur", "Noo La Polizia", "Pandanini Frostini", "Dolphini Jetskini", "Luv Luv Luv", "Karkerheart Luvkur"],
+            secret: ["La Vacca Saturno", "Bisonte Giuppitere", "Blackhole Goat", "Jackorila", "Agarrini La Palini", "Chachechi", "Los Matteos", "Karkerkar Kurkur", "Trenozztruzzo Turbo 4000", "Sammyni Spyderini", "Los Tortus", "Zombie Tralala", "La Cucaracha", "Vulturino Skeletono", "Boatito Auratito", "Guerriro Digitale", "Tortuginni Dragonfrutini", "Extinct Tralalero", "Fragola La La La", "Yes My Examen", "Extinc Matteo", "Dul Dul Dul", "Los Tralaleritos", "Las Tralaleritas", "La Karkerkar Combinasion", "La Vacca Prese Presente", "Reindeer Tralala", "Pumpkini Spyderini", "Job Job Job Sahur", "Frankentteo", "Karker Sahur", "Las Vaquitas Saturnitas", "Los Karkeritos", "Santteo", "La Vacca Jacko Linterino", "Trickolino", "Giftini Spyderini", "Los Spyderinis", "Graipuss Medussi", "Perrito Burrito", "25", "1x1x1x1", "Los Cucarachas", "Please my Present", "Cuadramat And Pakrahmatmamat", "Noo My Hostpot", "Los Jobcitos", "Tung Tung Tung Sahur", "Nooo My Examen", "La Sahur Combinasion", "Telemorte", "List List List Sahur", "To To To To Sahur", "Pot Hotspot", "Pirolitoita Bicicleteira", "Santa Hotspot", "Horegini Boom", "Quesadilla Crocodila", "Pot Pumpkin", "Naughty Naughty", "Ho Ho Ho Sahur", "Chicleteira Bicicleteira", "Quesadillo Vampiro", "Burrito Bandito", "Chicleteirina Bicicleteirina", "Los Quesadillas", "Noo My Candy", "La Grande Combinasion", "Rang Ring Bus", "Noo my Present", "Guest 666", "Las Chicleteiras", "67", "Los Burritos", "Los 25", "Mariachi Corazoni", "Swag Soda", "Chimnino", "Los Combinacionas", "Chicleteira Noelteira", "Fishino Clownino", "Tacorita Bicicleta", "Nuclearo Dinossauro", "Las Sis", "Chipso And Queso", "Chillin Chillin", "Money Money Puggy", "Los Bros", "Los Planitos", "Los Mobilis", "Celularcini Visiosini", "Los 67", "Mieteteira Bicicleteira", "Gobblino Uniciclino", "La Spooky Grande", "Los Hotspotsitos", "Las Spooky Combinacionas", "Los Candies", "Tralaledon", "Los Puggies", "W or L", "La Extinct Gtande", "Esok Sekolah", "La Jolly Grande", "Los Primos", "Eviledon", "Las Tacoritas", "Tang Tang Kelatang", "Ketupak Kepat", "La Taco Combinasion", "Tictac Sahur", "La Supreme Combinasion", "Orcaledon", "Ketchuru And Musturu", "Garama And Madundung", "Spaghetti Tualetti", "Festive 67", "Los Spaghettis", "La Ginger Sekolah", "Spooky And Pompky", "Lavadorito Spinito", "La Casa Boo", "Fragama And Chocrama", "Reinito Sleighito", "La Secret Combinasion", "Burguro And Fryuro", "Cooki and Milki", "Capitano Moby", "Headless Horseman", "Dragon Cannelloni", "Popuru and Fizzuru", "Mi Gatito", "Rossetti Tualetti", "Rosey and Teddy", "Cupid Hotspot", "Noo my Heart", "Lovin Rose", "Love Love bear", "Chicleteira Cupideira", "La Romantic Grande", "Los Sweethearts"],
+            og: ["Skibidi Toilet", "Meowl", "Strawberry Elephant"]
+        };
+
+        function toggleMenu() { document.getElementById('side-menu').classList.toggle('active'); }
+        function toggleCredits() {
+            const c = document.getElementById('credits-content');
+            c.style.display = (c.style.display === 'block') ? 'none' : 'block';
+        }
+        function startApp() {
+            document.getElementById('intro-page').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+        }
+        function goHome() {
+            document.getElementById('main-content').style.display = 'none';
+            document.getElementById('intro-page').style.display = 'flex';
+            toggleMenu();
+        }
+
+        let currentView = [];
+        function render(items) {
+            currentView = items;
+            const res = document.getElementById('results');
+            const cont = document.getElementById('list-container');
+            cont.style.display = 'block';
+            res.innerHTML = '';
+            items.forEach(name => {
+                const row = document.createElement('div');
+                row.className = 'item-row';
+                row.innerHTML = `<span>${name}</span><button class="copy-btn" onclick="cp('${name}')">COPY</button>`;
+                res.appendChild(row);
+            });
+            window.scrollTo({ top: cont.offsetTop - 70, behavior: 'smooth' });
+        }
+        function filterCat(c) {
+            document.getElementById('cat-title').innerText = c.toUpperCase() + " COLLECTION";
+            render(c === 'all' ? Object.values(rots).flat() : rots[c]);
+        }
+        function search() {
+            const q = document.getElementById('searchBar').value.toLowerCase();
+            const all = Object.values(rots).flat();
+            render(all.filter(n => n.toLowerCase().includes(q)));
+        }
+        function cp(t) { navigator.clipboard.writeText(t); alert("Copied: " + t); }
+        function copyAll() { navigator.clipboard.writeText(currentView.join(', ')); alert("All copied!"); }
+    </script>
+</body>
+</html>
